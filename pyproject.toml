@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smat"
+version = "0.1.0"
+description = "Self-Modeling Agent Teams: a training-free framework for multi-agent LLM systems with a persistent, continuously refreshed team-level self-model."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Jie Ni",       email = "njie@seu.edu.cn" },
+    { name = "Mingyang Li" },
+    { name = "Zhiyuan Wei" },
+    { name = "Xinting Zhang" },
+    { name = "Zhuoying Xie" },
+    { name = "Shan Lu",      email = "lushan@njmu.edu.cn" },
+    { name = "Yun Liu",      email = "liuyun@njmu.edu.cn" },
+]
+keywords = [
+    "multi-agent systems",
+    "large language models",
+    "metacognition",
+    "self-modeling",
+    "task routing",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "pyyaml>=6.0",
+    "openai>=1.30",
+    "pandas>=2.0",
+    "pyarrow>=14.0",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.34"]
+dev = ["pytest>=7.4", "ruff>=0.4"]
+
+[project.urls]
+Homepage = "https://github.com/Jie-Ni/smat"
+Issues = "https://github.com/Jie-Ni/smat/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+smat = ["py.typed"]

@@ -1,0 +1,7 @@
+contrast,positive_cells,mean_diff_pp,ci95_lo,ci95_hi,sign_test_p
+Full_SMAT vs Baseline_NoSelfModel,18/18,9.33,7.7,10.96,3.81e-6
+Full_SMAT vs Self_Consistency,17/18,4.6,3.58,5.61,7.25e-5
+Full_SMAT vs Debate,15/18,3.51,2.58,4.44,3.77e-3
+Full_SMAT vs DAAO_Style,16/18,5.57,4.17,6.96,6.56e-4
+Full_SMAT vs SMAT_No_CapMatrix,16/18,5.22,4.14,6.3,6.56e-4
+Full_SMAT vs SMAT_No_BlindSpot,14/18,2.66,1.83,3.49,1.54e-2

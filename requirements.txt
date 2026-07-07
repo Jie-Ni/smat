@@ -1,0 +1,17 @@
+numpy>=1.24
+scipy>=1.11
+pyyaml>=6.0
+sympy>=1.12       # two-stage answer equivalence (Section 4.2)
+
+# LLM provider SDKs
+openai>=1.30      # required for VLLMBackend and OpenAIBackend
+anthropic>=0.34   # optional, only if using AnthropicBackend
+
+# Benchmark loaders
+datasets>=2.19    # MATH-500 and GPQA (gated; accept terms on Hugging Face)
+pandas>=2.0
+pyarrow>=14.0
+
+# Serving stack used for all paper experiments (bfloat16; TP=4 for 70B-class, TP=1 for 8B)
+# Install on the GPU host, not necessarily in this client environment:
+# vllm==0.8.2

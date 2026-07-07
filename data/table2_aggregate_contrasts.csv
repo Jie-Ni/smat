@@ -1,0 +1,16 @@
+condition_a,condition_b,delta_pp_task_weighted,cohens_h,bh_fdr_p,family
+Self_Consistency,Baseline_NoSelfModel,4.71,0.097,3.41e-13,planned
+Debate,Baseline_NoSelfModel,5.78,0.119,7.62e-18,planned
+DAAO_Style,Baseline_NoSelfModel,3.77,0.077,1.83e-9,planned
+SMAT_No_CapMatrix,Baseline_NoSelfModel,4.09,0.084,5.27e-11,planned
+SMAT_No_BlindSpot,Baseline_NoSelfModel,6.62,0.137,2.19e-25,planned
+Full_SMAT,Baseline_NoSelfModel,9.27,0.194,8.53e-46,planned
+Full_SMAT,Self_Consistency,4.56,0.097,4.17e-12,planned
+Full_SMAT,Debate,3.49,0.074,3.82e-7,planned
+Full_SMAT,DAAO_Style,5.5,0.116,2.94e-16,planned
+Full_SMAT,SMAT_No_CapMatrix,5.18,0.109,6.51e-15,planned
+Full_SMAT,SMAT_No_BlindSpot,2.65,0.056,7.38e-5,planned
+Hedge,Baseline_NoSelfModel,2.48,0.052,,descriptive_post_specification
+Full_SMAT,Hedge,6.78,0.14,,descriptive_post_specification
+Baseline_NoSelfModel,Single_Agent,3.23,0.065,,descriptive_post_specification
+Full_SMAT,Single_Agent,12.49,0.257,,descriptive_post_specification

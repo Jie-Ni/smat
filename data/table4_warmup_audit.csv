@@ -1,0 +1,5 @@
+warmup_tasks,refreshed_acc_pct,frozen_acc_pct,failure_ratio_pct
+10,54.0,54.0,4.0
+25,55.2,54.4,2.4
+50,56.4,55.2,0.8
+100,57.4,55.8,0.4

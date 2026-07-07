@@ -1,0 +1,5 @@
+flagged_cell,true_rho,verdict
+cell_1,0.42,genuinely_weak
+cell_2,0.51,genuinely_weak
+cell_3,0.55,genuinely_weak
+cell_4,0.58,borderline_cleared_next_refresh

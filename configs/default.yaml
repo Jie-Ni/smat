@@ -1,0 +1,57 @@
+# Default SMAT experiment configuration (matches the paper's Section 4).
+# Override any field from the CLI of run_eval.py.
+
+backends:
+  llama70b:
+    provider: vllm
+    model:    meta-llama/Llama-3.3-70B-Instruct
+    base_url: http://localhost:8000
+    tensor_parallel: 4
+  qwen72b:
+    provider: vllm
+    model:    Qwen/Qwen2.5-72B-Instruct
+    base_url: http://localhost:8001
+    tensor_parallel: 4
+  llama8b:
+    provider: vllm
+    model:    meta-llama/Meta-Llama-3-8B-Instruct
+    base_url: http://localhost:8002
+    tensor_parallel: 1
+
+serving:
+  vllm_version: 0.8.2
+  dtype: bfloat16
+  max_context: 4096
+
+decoding:
+  temperature: 0.7
+  top_p:       0.95
+  max_tokens:  2048
+
+self_model:
+  refresh_interval: 5       # k: recompute S every N completed tasks
+  decay_lambda: 0.90        # EWMA decay for the capability matrix
+  blind_spot_threshold: 0.60  # tau on the confidence-outcome rank correlation
+  blind_spot_window: 10     # most recent min(|L_ij|, 10) observations
+  blind_spot_min_obs: 5     # never flag below five observations
+  calibration_trigger: 0.15 # e_ij threshold for the dispatch penalty
+  miscalibration_penalty: 0.10  # delta
+
+arbitration:
+  gamma: 0.10               # calibration-error weight in A_i
+  eta: 0.05                 # verifier-consistency weight in A_i
+  near_tie_threshold: 0.02  # triggers one reconciliation pass
+  full_ensemble_floor: 0.60 # max_i C_hat < floor -> full-ensemble processing
+
+team:
+  n_agents: 3               # planner / executor / reviewer (same checkpoint)
+
+benchmarks:
+  math500: {n_tasks: 500, split: test}
+  gpqa:    {n_tasks: 448, subset: gpqa_main}
+  runs: 3
+  seeds: [1, 2, 3]          # runs differ only in decoding seed;
+                            # task order is the canonical benchmark order
+
+self_consistency:
+  k_sweep: [3, 5, 10]       # SC budget sweep (paper Table 5); k=5 is the grid condition
