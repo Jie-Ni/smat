@@ -75,11 +75,14 @@ llm_backend.py   vLLM / OpenAI / Anthropic clients
 prompts.py       planner / executor / reviewer system prompts
 ```
 
-`run_eval.py` runs one (dataset, model, condition, seed) cell:
+The modules compose as a library — hand `smat.conditions.run_condition` a
+backend, the role prompts, and a task list, and it executes any condition
+under the prequential protocol:
 
-```bash
-python run_eval.py --dataset MATH-500 --model Llama-3.3-70B-Instruct \
-    --condition Full_SMAT --seed 1
+```python
+from smat import run_condition, DEFAULT_AGENT_PROMPTS, VLLMBackend
+outcomes = await run_condition("Full_SMAT", VLLMBackend(), DEFAULT_AGENT_PROMPTS,
+                               "MATH-500", tasks)
 ```
 
 All constants live in `configs/default.yaml`; backbones are served with
@@ -87,11 +90,11 @@ vLLM (`scripts/launch_vllm.sh`).
 
 ## Data
 
-`data/` holds the study's results in machine-readable form: the
-nine-condition accuracy grid, aggregate and run-level contrasts, warm-up and
-classifier-noise audits, the self-consistency budget sweep, per-condition
-token costs, and the converged capability matrix. See `data/README.md`.
-GPQA question text is not redistributed, per the dataset's gated-access terms.
+`data/` holds the task data the system runs on: the complete MATH-500 set
+(`math500.jsonl`, MIT-licensed) and a preparation script for the GPQA main
+set (`prepare_gpqa.py` — GPQA is gated and not redistributed; build it
+locally after accepting its terms). SMAT is training-free: the self-model
+learns online from these task streams. See `data/README.md`.
 
 ## Install
 

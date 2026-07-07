@@ -8,4 +8,6 @@ venv/
 build/
 dist/
 results/*.json
+data/gpqa_main.jsonl
+.smat/
 .DS_Store
