@@ -14,7 +14,8 @@
 #   # Llama-3-8B on a single H100, port 8002
 #   ./scripts/launch_vllm.sh meta-llama/Meta-Llama-3-8B-Instruct 8002 1
 #
-# Paper serving stack: vLLM 0.8.2, bfloat16, max context 4096.
+# Historical helper defaults below: dtype auto and max-model-len 8192.
+# This helper is not the evaluated SMAT-R serving configuration.
 #
 # SLURM template (for HPC users): uncomment and adjust the #SBATCH lines below.
 # The script works fine without SLURM on a local multi-GPU box.

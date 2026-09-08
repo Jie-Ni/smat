@@ -1,5 +1,7 @@
-# Default SMAT experiment configuration (matches the paper's Section 4).
-# Override any field from the CLI of run_eval.py.
+# Historical SMAT settings retained from commit fcc5204.
+# This is a reference record; run_condition does not automatically load this YAML.
+# Check constructor arguments and module constants when running the library.
+# These are not a locked environment or settings for the revised SMAT-R runs.
 
 backends:
   llama70b:

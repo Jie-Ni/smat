@@ -1,109 +1,77 @@
-# SMAT — Self-Modeling Agent Teams
+# SMAT: Self-Modeling Agent Teams
 
-Multi-agent LLM pipelines usually assign tasks by round-robin or fixed rules:
-no record tracks that one agent is reliable on number theory while another
-keeps failing at geometry with high confidence. **SMAT** gives an agent team a
-persistent, continuously refreshed **team-level self-model** — a per-agent
-capability matrix, a blind-spot registry, and a calibration tracker, updated
-every five completed tasks — and routes each new task to the agents and
-verifiers most likely to get it right. The team gets better the more it works.
+SMAT gives an agent team a persistent model of its members' capabilities, confidence reliability and verification needs. The team updates this state from verified task outcomes and uses it to guide subsequent routing and arbitration.
 
-Companion code and data for the paper *"Decision-level information fusion
-through persistent team-level self-models in multi-agent large language model
-systems"*.
+Companion code for *Decision-level information fusion through persistent team-level self-models in multi-agent large language model systems*.
 
-## Give your own agents a self-model (the skill)
+## What is included
 
-The fastest way to use this work is `skills/smat-vibecoding/` — a drop-in
-skill that transplants the mechanism onto **your existing agent team**:
-subagents in an agentic coding tool (e.g. Claude Code), personas in a custom
-multi-agent framework, or any setup where more than one worker takes tasks.
-
-What your team gains:
-
-- **It learns who is good at what.** Every finished task is logged (agent,
-  task category, self-rated confidence, verified outcome); an exponentially
-  weighted capability matrix keeps the estimates current.
-- **New tasks go to the right agent automatically**, with an overconfidence
-  penalty for agents whose confidence keeps disagreeing with their results.
-- **Known weak spots trigger verification.** When an agent is flagged as
-  blind on a category (confident but wrong), the dispatcher tells you to have
-  a second agent check its work.
-- **It self-corrects.** Estimates refresh every five tasks; borderline
-  blind-spot flags clear on their own once the evidence improves.
-
-### Quickstart
-
-Copy `skills/smat-vibecoding/` into your tool's skills directory, or use the
-zero-dependency CLI directly:
-
-```bash
-# once per project: name your agents and a small task taxonomy
-python skills/smat-vibecoding/smat_team.py init \
-    --agents planner,executor,reviewer \
-    --categories coding,debugging,research,writing,review
-
-# before delegating a task: who should take it?
-python skills/smat-vibecoding/smat_team.py dispatch --category coding
-# -> {"primary": "executor", "verifier": null, "full_ensemble": false}
-
-# after the task, record the VERIFIED outcome (tests passed, user accepted)
-python skills/smat-vibecoding/smat_team.py record \
-    --agent executor --category coding --confidence 4 --outcome success
-
-# inspect the team: capability matrix, "!" marks blind spots
-python skills/smat-vibecoding/smat_team.py status
-```
-
-State lives in `.smat/state.json`. Two rules make or break it: only record
-outcomes you can verify, and give the model a warm-up — routing is
-near-random for roughly the first 25 tasks and sharpens quickly after that.
-See `skills/smat-vibecoding/SKILL.md` for the full loop and guardrails.
-
-## Main experiment code
-
-`src/smat/` contains the modules behind the paper's experiments:
-
-```
-self_model.py    S = (C_hat, B, Q) and the derived dispatch policy (Algorithm 1)
-conditions.py    the nine experimental conditions, prequential protocol
-extraction.py    rule-based answer extraction + two-stage SymPy scoring
-taxonomy.py      T=5 routing categories (MATH subject fold, GPQA rules)
-arbitration.py   primary/verifier arbitration
-hedge.py         feedback-matched weighted-majority control
-llm_backend.py   vLLM / OpenAI / Anthropic clients
-prompts.py       planner / executor / reviewer system prompts
-```
-
-The modules compose as a library — hand `smat.conditions.run_condition` a
-backend, the role prompts, and a task list, and it executes any condition
-under the prequential protocol:
-
-```python
-from smat import run_condition, DEFAULT_AGENT_PROMPTS, VLLMBackend
-outcomes = await run_condition("Full_SMAT", VLLMBackend(), DEFAULT_AGENT_PROMPTS,
-                               "MATH-500", tasks)
-```
-
-All constants live in `configs/default.yaml`; backbones are served with
-vLLM (`scripts/launch_vllm.sh`).
-
-## Data
-
-`data/` holds the task data the system runs on: the complete MATH-500 set
-(`math500.jsonl`, MIT-licensed) and a preparation script for the GPQA main
-set (`prepare_gpqa.py` — GPQA is gated and not redistributed; build it
-locally after accepting its terms). SMAT is training-free: the self-model
-learns online from these task streams. See `data/README.md`.
+- **Core library:** persistent self-models, task routing, verification, arbitration, answer scoring and callable experiment conditions.
+- **Model interfaces:** asynchronous vLLM, OpenAI and Anthropic backends, with planner, executor and reviewer prompts.
+- **Protocol references:** SMAT-R acquisition selection, weighted PAV calibration, confidence-window filtering and validity masks.
+- **Reusable team skill:** a standalone CLI that adds persistent routing state to an existing agent or subagent workflow.
+- **Configuration and tests:** historical settings, a model-serving helper and offline checks.
 
 ## Install
 
-```bash
-pip install -r requirements.txt
-export PYTHONPATH=$PWD/src
-python -m pytest tests/ -q   # 17 unit tests
+Use Python 3.10 or later:
+
+```console
+python -m pip install -e ".[dev]"
+python -m pytest tests -q
 ```
+
+Optional dependencies: `.[data]` for the benchmark preparation helper and `.[anthropic]` for the Anthropic backend.
+
+## Use SMAT with your agent team
+
+The standalone skill CLI requires only the Python standard library:
+
+```console
+python skills/smat-vibecoding/smat_team.py init --agents planner,executor,reviewer --categories coding,debugging,research,writing,review
+python skills/smat-vibecoding/smat_team.py dispatch --category coding
+python skills/smat-vibecoding/smat_team.py record --agent executor --category coding --confidence 4 --outcome success
+python skills/smat-vibecoding/smat_team.py status
+```
+
+Record success only after verifying the outcome. State is stored locally in `.smat/state.json` and refreshed every five recorded tasks. See the [skill instructions](skills/smat-vibecoding/SKILL.md) for the complete workflow.
+
+## Use the experiment library
+
+With a separately running compatible model server, pass a task list to the asynchronous API:
+
+```python
+from smat import DEFAULT_AGENT_PROMPTS, VLLMBackend, run_condition
+
+backend = VLLMBackend(
+    model="meta-llama/Llama-3.3-70B-Instruct",
+    base_url="http://localhost:8000",
+    seed=1,
+)
+
+# Inside an async function; tasks is your locally prepared task list.
+outcomes = await run_condition(
+    "Full_SMAT", backend, DEFAULT_AGENT_PROMPTS, "MATH-500", tasks
+)
+```
+
+`run_condition` processes tasks in their supplied order and starts with fresh state. `configs/default.yaml` records historical settings; it is not loaded automatically by this API. See [data preparation](data/README.md) for the expected task fields.
+
+## Code organization
+
+| Location | Purpose |
+|---|---|
+| `src/smat/self_model.py`, `arbitration.py` | Team state, dispatch and arbitration |
+| `src/smat/conditions.py`, `hedge.py` | Experiment conditions and the historical Hedge control |
+| `src/smat/llm_backend.py`, `prompts.py` | Model clients and role prompts |
+| `src/smat/extraction.py`, `taxonomy.py` | Answer extraction, scoring and task categories |
+| `src/smat/revision_protocol.py` | Selected SMAT-R protocol reference functions |
+| `skills/smat-vibecoding/` | Reusable team skill |
+
+The executable library follows the historical SMAT implementation at commit `fcc5204952f782e27365077d8811f2823e743a53`; its `Hedge` control is category-blind. The SMAT-R reference functions are separate from that execution path and do not constitute the complete revised experiment implementation.
+
+This code deposit includes the implementation and usage materials. Results and supporting tables accompany the manuscript; benchmark files and model outputs are kept outside the current code working tree.
 
 ## License
 
-See `LICENSE`.
+See [LICENSE](LICENSE).

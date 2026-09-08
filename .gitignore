@@ -11,3 +11,14 @@ results/*.json
 data/gpqa_main.jsonl
 .smat/
 .DS_Store
+*.py[cod]
+.env
+.env.*
+
+outputs/
+
+raw/
+
+logs/
+
+data/*.jsonl
